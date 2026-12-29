@@ -27,8 +27,27 @@
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 860) closeMenu();
+    if (window.innerWidth > 960) closeMenu();
   });
+
+  function formatSize(bytes) {
+    if (!Number.isFinite(bytes)) return '';
+    const mb = bytes / 1024 / 1024;
+    return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+  }
+
+  fetch('downloads/manifest.json')
+    .then(response => response.ok ? response.json() : null)
+    .then(manifest => {
+      if (!manifest) return;
+      for (const el of document.querySelectorAll('[data-download-version]')) el.textContent = manifest.version;
+      for (const file of manifest.files || []) {
+        for (const link of document.querySelectorAll(`[data-download="${file.key}"]`)) link.href = `downloads/${file.name}`;
+        for (const size of document.querySelectorAll(`[data-size="${file.key}"]`)) size.textContent = formatSize(file.size);
+        for (const size of document.querySelectorAll(`a[data-download="${file.key}"] [data-size="${file.key}"]`)) size.textContent = `，${formatSize(file.size)}`;
+      }
+    })
+    .catch(() => {});
 
   for (const button of document.querySelectorAll('[data-copy]')) {
     button.addEventListener('click', async () => {

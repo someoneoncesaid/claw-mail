@@ -28,12 +28,13 @@
       <a href="#features">功能</a>
       <a href="#auto-reply">自动回复</a>
       <a href="#security">安全</a>
+      <a href="#download">下载</a>
       <a href="#install">安装</a>
       <a href="#faq">问答</a>
-      <a class="nav__cta" href="#install">安装 Claw Mail</a>
+      <a class="nav__cta" href="#download">下载客户端</a>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary btn--sm" href="#install">安装 Claw Mail</a>
+      <a class="btn btn--primary btn--sm" href="#download">下载客户端</a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="展开导航菜单">
         <span></span><span></span>
       </button>
@@ -49,7 +50,7 @@
         <h1 id="hero-title">Claw 邮箱的<br>桌面邮件客户端</h1>
         <p class="lead">Claw Mail 通过本机 <code>mail-cli</code> 连接账户，无需在应用里保存 API Key。三栏阅读、搜索筛选、排版切换，以及可以自己改模板的自动回复，都放在一个安静的窗口里。</p>
         <div class="btn-row">
-          <a class="btn btn--primary" href="#install">安装 Claw Mail
+          <a class="btn btn--primary" href="#download">下载客户端
             <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
           <a class="btn btn--secondary" href="#auto-reply">查看自动回复</a>
@@ -216,6 +217,64 @@
     </div>
   </section>
 
+  <section class="section section--alt download" id="download" aria-labelledby="download-title">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="eyebrow">下载</p>
+        <h2 id="download-title">选择平台，下载安装包。 <span class="muted">当前版本 v<span data-download-version>0.2.3</span> · 适用于 Claw 邮箱。</span></h2>
+      </div>
+
+      <div class="download-grid">
+        <article class="download-card">
+          <div class="download-card__top">
+            <span class="download-card__tag">macOS</span>
+            <span class="download-card__meta" data-size="mac-arm64"></span>
+          </div>
+          <h3>macOS</h3>
+          <p>Apple Silicon 与 Intel 双架构安装镜像，打开后把 Claw Mail 拖入「应用程序」。</p>
+          <div class="download-card__actions">
+            <a class="btn btn--primary download-btn" href="downloads/claw-mail-mac-arm64.dmg" download data-download="mac-arm64">下载 Apple Silicon 版
+              <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="download-link" href="downloads/claw-mail-mac-x64.dmg" download data-download="mac-x64">Intel 芯片版（.dmg<span data-size="mac-x64"></span>）</a>
+          </div>
+        </article>
+
+        <article class="download-card">
+          <div class="download-card__top">
+            <span class="download-card__tag">Windows</span>
+            <span class="download-card__meta" data-size="win-x64"></span>
+          </div>
+          <h3>Windows</h3>
+          <p>Windows 10 / 11 · x64。NSIS 安装向导，可选择安装目录。</p>
+          <div class="download-card__actions">
+            <a class="btn btn--secondary download-btn" href="downloads/claw-mail-win-x64.exe" download data-download="win-x64">下载 Windows 安装包
+              <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <span class="download-link download-link--note">.exe · x64</span>
+          </div>
+        </article>
+
+        <article class="download-card">
+          <div class="download-card__top">
+            <span class="download-card__tag">Linux</span>
+            <span class="download-card__meta" data-size="linux-x64"></span>
+          </div>
+          <h3>Linux</h3>
+          <p>x86_64 · AppImage。下载后需要先执行 <code>chmod +x</code> 赋予执行权限。</p>
+          <div class="download-card__actions">
+            <a class="btn btn--secondary download-btn" href="downloads/claw-mail-linux-x86_64.AppImage" download data-download="linux-x64">下载 Linux 安装包
+              <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <span class="download-link download-link--note">.AppImage · x86_64</span>
+          </div>
+        </article>
+      </div>
+
+      <p class="download-note">安装包由当前仓库构建，未包含开发者签名；macOS 首次打开可能需要在「系统设置 → 隐私与安全性」中允许。也可以<a class="inline-link" href="#install">从源码运行</a>。</p>
+    </div>
+  </section>
+
   <section class="section" id="security" aria-labelledby="security-title">
     <div class="wrap">
       <div class="security-grid">
@@ -262,8 +321,8 @@
   <section class="section section--alt" id="install" aria-labelledby="install-title">
     <div class="wrap">
       <div class="section__head">
-        <p class="eyebrow">安装</p>
-        <h2 id="install-title">三步把邮箱接进来。 <span class="muted">Node.js 22.12 或更新版本，macOS / Windows / Linux。</span></h2>
+        <p class="eyebrow">源码运行</p>
+        <h2 id="install-title">从源码运行并连接邮箱。 <span class="muted">Node.js 22.12 或更新版本，macOS / Windows / Linux。</span></h2>
       </div>
 
       <div class="install-grid">
@@ -293,7 +352,7 @@ mail-cli auth login --user your-agent@claw.163.com</code></pre>
 npm start</code></pre>
                 <button class="copy-btn" type="button" data-copy>复制</button>
               </div>
-              <p class="note">需要本地应用目录时运行 <code>npm run pack</code>，macOS 会输出到 <code>release/mac-arm64/Claw Mail.app</code>。</p>
+              <p class="note">需要本地应用目录时运行 <code>npm run pack</code>；<code>npm run dist</code> 会构建 macOS、Windows 和 Linux 三端安装包，输出到 <code>release/</code>。</p>
             </div>
           </article>
 
@@ -357,14 +416,14 @@ npm start</code></pre>
     <div class="wrap closing__inner">
       <div>
         <p class="eyebrow">开始使用</p>
-        <h2 id="closing-title">安装并连接 Claw 邮箱。</h2>
-        <p class="closing__lead">本机 CLI 认证，三栏阅读，自动回复模板可改。首次打开先用演示邮箱走一遍。</p>
+        <h2 id="closing-title">下载并连接 Claw 邮箱。</h2>
+        <p class="closing__lead">下载 macOS、Windows 或 Linux 安装包，首次打开先用演示邮箱走一遍。</p>
       </div>
       <div class="closing__actions">
-        <a class="btn btn--primary btn--lg" href="#install">安装 Claw Mail
+        <a class="btn btn--primary btn--lg" href="#download">下载客户端
           <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="text-link" href="#features">回看功能介绍</a>
+        <a class="text-link" href="#install">查看源码运行步骤</a>
       </div>
     </div>
   </section>
@@ -381,6 +440,7 @@ npm start</code></pre>
       <a href="#features">功能</a>
       <a href="#auto-reply">自动回复</a>
       <a href="#security">安全</a>
+      <a href="#download">下载</a>
       <a href="#install">安装</a>
       <a href="#faq">问答</a>
     </nav>

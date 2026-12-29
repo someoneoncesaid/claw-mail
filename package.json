@@ -11,7 +11,13 @@
     "test": "node --test",
     "check": "node --check electron/main.cjs && node --check electron/cli.cjs && node --check electron/normalize.cjs && node --check electron/preload.cjs && node --check electron/auto-reply.cjs && node --check electron/reply-template.cjs",
     "pack": "npm run build:renderer && electron-builder --dir",
-    "dist": "npm run build:renderer && electron-builder",
+    "pack:all": "npm run build:renderer && electron-builder --mac --win --linux --dir",
+    "dist": "npm run build:renderer && electron-builder --mac --win --linux",
+    "dist:mac": "npm run build:renderer && electron-builder --mac",
+    "dist:win": "npm run build:renderer && electron-builder --win",
+    "dist:linux": "npm run build:renderer && electron-builder --linux",
+    "downloads": "npm run dist && node scripts/collect-downloads.cjs",
+    "collect:downloads": "node scripts/collect-downloads.cjs",
     "test:ui": "npm run build:renderer && node scripts/smoke.cjs",
     "test:ui:live": "npm run build:renderer && node scripts/smoke.cjs --live",
     "test:packaged-send": "node scripts/check-packaged-send.cjs",
@@ -20,6 +26,7 @@
   "build": {
     "appId": "com.clawmail.desktop",
     "productName": "Claw Mail",
+    "artifactName": "Claw-Mail-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -32,18 +39,49 @@
     "mac": {
       "category": "public.app-category.productivity",
       "target": [
-        "dmg",
-        "zip"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
       "icon": "assets/icon.icns"
     },
     "win": {
-      "target": "nsis",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "assets/icon.ico"
     },
     "linux": {
-      "target": "AppImage",
-      "icon": "assets/icon.png"
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "Utility"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     }
   },
   "devDependencies": {

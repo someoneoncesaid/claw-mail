@@ -72,17 +72,25 @@ npm run check
 npm test
 npm run test:ui        # Electron 界面与安全边界测试，使用临时用户数据目录
 npm run test:ui:live   # 另外只读验证本机默认账户；需要已认证的 mail-cli 和网络
-npm run pack          # 生成可运行目录，macOS 下输出 release/mac-arm64/Claw Mail.app
-npm run dist          # 生成当前系统的安装包
+npm run pack          # 生成当前平台可运行目录，macOS 输出 release/mac-arm64/Claw Mail.app
+npm run dist          # 构建 macOS、Windows、Linux 三端安装包，输出到 release/
+npm run dist:mac      # 仅构建 macOS：dmg / zip，arm64 与 x64
+npm run dist:win      # 仅构建 Windows：NSIS 安装包，x64
+npm run dist:linux    # 仅构建 Linux：AppImage，x86_64
+npm run downloads     # 运行 dist，并把三端安装包复制到 docs/downloads 供介绍页下载
 ```
+
+三端安装包命名由 `build.artifactName` 统一为 `Claw-Mail-<version>-<os>-<arch>.<ext>`。已在 macOS 上交叉构建并验证可生成 `Claw-Mail-0.2.3-mac-arm64.dmg`、`Claw-Mail-0.2.3-mac-x64.dmg`、`Claw-Mail-0.2.3-win-x64.exe` 和 `Claw-Mail-0.2.3-linux-x86_64.AppImage`。
 
 界面测试会生成 `preview.png`（仅演示邮件）。测试不会在真实邮箱调用标记、发送或移动操作。测试使用临时配置，退出后清理，不覆盖日常连接设置。
 
-本地 macOS 打包不配置签名或公证；对外分发前需配置开发者签名、公证和正式图标。Windows / Linux 打包目标已配置，需在相应平台实际构建验证。邮件下载使用 CLI 自身的网络，和 Electron 阅读界面的网络隔离规则互不影响。
+打包不配置签名或公证；对外分发前需配置开发者签名、公证和正式图标。macOS 未签名应用首次打开可能需要在「系统设置 → 隐私与安全性」中允许；Windows 安装时可能出现 SmartScreen 提示。Windows / Linux 产物可在 macOS 上交叉构建，但在目标系统上仍需实际安装验证。邮件下载使用 CLI 自身的网络，和 Electron 阅读界面的网络隔离规则互不影响。
 
 ## 介绍页
 
-`docs/` 是纯静态的 Claw Mail 介绍页，不需要构建步骤。本地预览可运行 `python3 -m http.server 8000 --directory docs`，然后打开 `http://localhost:8000/`。发布到 GitHub Pages 时将源目录设为 `docs/`，或把整个 `docs/` 目录作为 Cloudflare Pages / EdgeOne Pages 等静态站点的输出目录。
+`docs/` 是纯静态的 Claw Mail 介绍页，不需要构建步骤。本地预览可运行 `python3 -m http.server 8000 --directory docs`，然后打开 `http://localhost:8000/`。页面中的「下载」区块链接到 `docs/downloads/`；运行 `npm run downloads` 会生成安装包与 `manifest.json`，页面会自动显示版本号和文件大小。
+
+`docs/downloads/` 已加入 `.gitignore`（单个安装包约 115–128 MB，超过 GitHub 单文件限制）。发布到 GitHub Pages 时需在部署前执行 `npm run downloads` 并把 `docs/`（含 `downloads/`）作为发布目录，或把安装包放到 Release / 对象存储后修改下载链接；Cloudflare Pages / EdgeOne Pages 也直接使用 `docs/` 作为输出目录。
 
 ## 代码入口
 
