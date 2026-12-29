@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Dialog, Inline, Input, Select, Text } from '@oncesaid/ui'
+import { Alert, Button, Dialog, Input, Select } from '@oncesaid/ui'
 import { requireApi } from '../api.js'
 import { toast } from '../toast.jsx'
 
@@ -49,16 +49,12 @@ export function SettingsDialog({ open, onOpenChange, settings, onConnected }) {
         if (!next && busy) return
         onOpenChange(next)
       }}
-      title="连接你的邮件空间"
-      description="使用本机已登录的 mail-cli，开始阅读真实邮件。"
+      title="邮箱连接"
       closeLabel="关闭连接设置"
       footer={
-        <Inline justify="between" className="dialog-actions">
-          <Text size="sm" tone="muted">让重要的消息，找到你。</Text>
-          <Button type="submit" form="settings-form" disabled={busy}>
-            {busy ? '正在验证连接…' : mode === 'demo' ? '进入演示' : '连接邮箱'}
-          </Button>
-        </Inline>
+        <Button type="submit" form="settings-form" disabled={busy}>
+          {busy ? '正在验证…' : mode === 'demo' ? '进入演示' : '连接邮箱'}
+        </Button>
       }
     >
       <form id="settings-form" onSubmit={submit}>
@@ -97,15 +93,15 @@ export function SettingsDialog({ open, onOpenChange, settings, onConnected }) {
               </Button>
             </div>
             <div className="setup-note">
-              <strong>首次连接前</strong>
-              <p>请先在终端配置 API Key 并完成登录：</p>
+              <strong>首次连接</strong>
+              <p>先在终端完成认证：</p>
               <code>mail-cli auth apikey set &lt;你的 Key&gt;<br />mail-cli auth login --user 你的邮箱</code>
-              <p>如使用命名 profile，登录时也需加 <code>--profile 名称</code>。应用只保存路径与 profile，凭据由 CLI 管理。</p>
+              <p>命名 profile 登录时同样加上 <code>--profile 名称</code>。应用只保存路径与 profile，凭据由 CLI 管理。</p>
             </div>
           </>
         ) : null}
 
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        {error ? <Alert tone="danger" className="form-error" title={error} /> : null}
       </form>
     </Dialog>
   )

@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { AutoReply, defaults, validateConfig, eligibility, mailbox } = require('../electron/auto-reply.cjs');
-const { renderTemplate, DEFAULT_SUBJECT, DEFAULT_BODY, QR_PATH } = require('../electron/reply-template.cjs');
+const { renderTemplate, DEFAULT_SUBJECT, DEFAULT_BODY, DEFAULT_TEMPLATE } = require('../electron/reply-template.cjs');
 const time = Date.parse('2026-10-27T13:00:00Z');
 const config = () => ({ ...defaults(), enabled: true, selfEmail: 'me@claw.163.com' });
 const mail = (id = 'a', changes = {}) => ({ id, from: 'Alice <alice@example.com>', to: 'me@claw.163.com', cc: '', subject: '一个想法', date: new Date(time + 1000).toISOString(), headerRaw: 'From: Alice <alice@example.com>\r\nTo: me@claw.163.com\r\nAuto-Submitted: no\r\n', ...changes });
@@ -25,19 +25,35 @@ async function fixture(t, changes = {}) {
   t.after(async () => { engine.dispose(); await fs.rm(dir, { recursive: true, force: true }); });
   return { engine, messages, sent, client, options, connection };
 }
-test('template keeps the supplied words, signature and QR while escaping edits', async () => {
+test('default template is plain, uses body placeholder, and escapes edits', () => {
   const html = renderTemplate();
-  assert.ok(html.includes(DEFAULT_SUBJECT)); assert.ok(html.includes('愿每一次表达，都有回声。'));
-  assert.ok(html.includes('把下一封来信，留给自己')); assert.ok(html.includes('data:image/jpeg;base64,'));
-  assert.ok((await fs.stat(QR_PATH)).size > 1000);
+  assert.ok(DEFAULT_TEMPLATE.includes('{{body}}'));
+  assert.ok(html.includes(DEFAULT_BODY.split('\n\n')[0]));
+  assert.ok(html.includes('你的邮件已收到，我会尽快回复。'));
+  assert.ok(!/someone|二维码|微信|qr/i.test(html));
+  assert.ok(!/<img|<table|<iframe|<script/i.test(html));
   const edited = renderTemplate({ subject: '<script>oops</script>', body: '<img src=x onerror=alert(1)>\n\n你好' });
   assert.ok(!edited.includes('<script>')); assert.ok(edited.includes('&lt;img')); assert.ok(!/<iframe|<script/.test(edited));
+});
+
+test('custom template supports subject and body placeholders without re-expanding values', () => {
+  assert.equal(
+    renderTemplate({ subject: '自定义主题', body: '第一行\n第二行', template: '<h1>{{subject}}</h1><div>{{ body }}</div>' }),
+    '<h1>自定义主题</h1><div><p style="margin:0 0 16px">第一行<br>第二行</p></div>',
+  );
+  assert.equal(
+    renderTemplate({ subject: '{{body}}', body: 'x', template: '{{subject}}|{{body}}' }),
+    '{{body}}|<p style="margin:0 0 16px">x</p>',
+  );
 });
 test('rules validate exact recipient, content bounds and supported intervals', () => {
   assert.equal(validateConfig({ ...config(), selfEmail: 'ME@claw.163.com' }).selfEmail, 'me@claw.163.com');
   assert.throws(() => validateConfig({ ...config(), selfEmail: 'a@example.com,b@example.com' }), /邮箱/);
   assert.throws(() => validateConfig({ ...config(), subject: 'hello\nBcc: x@example.com' }), /单行/);
   assert.throws(() => validateConfig({ ...config(), intervalSeconds: 1 }), /间隔/);
+  assert.equal(validateConfig({ ...config(), template: undefined }).template, DEFAULT_TEMPLATE);
+  assert.throws(() => validateConfig({ ...config(), template: '<p>没有占位符</p>' }), /占位符/);
+  assert.throws(() => validateConfig({ ...config(), template: `<p>{{body}}</p>${'x'.repeat(20000)}` }), /模板/);
   assert.equal(mailbox('"Alice, Smith" <alice@example.com>'), 'alice@example.com');
   assert.equal(mailbox('b@example.com, Alice <alice@example.com>'), '');
 });
@@ -62,10 +78,21 @@ test('only new mail is replied to, exactly once including after restart', async 
   await f.engine.configure(config()); f.messages.unshift(mail());
   await f.engine.tick(); await f.engine.tick();
   assert.equal(f.sent.length, 1); assert.equal(f.sent[0].to, 'alice@example.com');
-  assert.equal(f.sent[0].subject, `[自动回复] ${DEFAULT_SUBJECT}`); assert.equal(f.sent[0].attachmentPath, QR_PATH);
-  assert.ok(f.sent[0].html.includes('你的邮件已经抵达'));
+  assert.equal(f.sent[0].subject, `[自动回复] ${DEFAULT_SUBJECT}`); assert.equal(f.sent[0].attachmentPath, undefined);
+  assert.ok(f.sent[0].html.includes('你的邮件已收到，我会尽快回复。'));
   const restarted = new AutoReply(f.options); await restarted.initialize(); await restarted.tick();
   assert.equal(f.sent.length, 1); restarted.dispose();
+});
+test('custom template is saved and used when replying', async t => {
+  const f = await fixture(t);
+  const template = '<article><h2>{{subject}}</h2>{{body}}</article>';
+  await f.engine.configure({ ...config(), subject: '自定义回复', template });
+  assert.equal(f.engine.status().config.template, template);
+  f.messages.push(mail());
+  await f.engine.tick();
+  assert.equal(f.sent.length, 1);
+  assert.equal(f.sent[0].subject, '[自动回复] 自定义回复');
+  assert.equal(f.sent[0].html, '<article><h2>自定义回复</h2><p style="margin:0 0 16px">你好，</p><p style="margin:0 0 16px">你的邮件已收到，我会尽快回复。</p><p style="margin:0 0 16px">谢谢。</p></article>');
 });
 test('sender and Reply-To cooldown block loops across different message IDs', async t => {
   const f = await fixture(t); await f.engine.configure(config());

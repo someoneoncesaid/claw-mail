@@ -1,13 +1,21 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const QR_PATH = path.join(__dirname, '../assets/someone-once-said-qr.jpg');
-const DEFAULT_SUBJECT = '谢谢来信｜你的邮件已收到';
-const DEFAULT_BODY = '你好，\n\n你的邮件已经抵达。谢谢你把想法寄来。\n\n我会认真读完，并在方便时回复。如果还有细节想补充，直接回复这封邮件就好。\n\n愿每一次表达，都有回声。';
+const DEFAULT_SUBJECT = '已收到你的邮件';
+const DEFAULT_BODY = '你好，\n\n你的邮件已收到，我会尽快回复。\n\n谢谢。';
+const DEFAULT_TEMPLATE = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0;padding:24px;background:#ffffff;color:#222222;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.8">
+{{body}}
+</body>
+</html>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-let qr;
-function renderTemplate({ subject = DEFAULT_SUBJECT, body = DEFAULT_BODY } = {}) {
-  qr ||= `data:image/jpeg;base64,${fs.readFileSync(QR_PATH).toString('base64')}`;
-  const paragraphs = body.split(/\n\s*\n/).map(p => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px 12px;background:#f4f2eb;color:#3b403b"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center"><table role="presentation" width="650" cellspacing="0" cellpadding="0" style="width:100%;max-width:650px;border:1px solid #e0ded5;background:#fbfaf6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#3b403b"><tr><td style="padding:22px 28px 18px;border-bottom:1px solid #d8d6cd"><table role="presentation" width="100%"><tr><td style="font-family:Georgia,'Times New Roman',serif;font-size:17px">Someone Once Said</td><td align="right" style="font-size:11px;letter-spacing:2px;color:#777a70">MAIL NOTE / 01</td></tr></table></td></tr><tr><td style="padding:24px 28px 18px;font-size:12px;color:#777a70">主题<div style="margin-top:7px;font-size:21px;color:#3b403b;line-height:1.5">${esc(subject)}</div></td></tr><tr><td style="padding:0 28px"><table role="presentation" width="100%" style="border-top:1px solid #d8d6cd;border-bottom:1px solid #d8d6cd"><tr><td style="padding:13px 0;font-size:13px">Someone Once Said</td><td align="right"><span style="padding:5px 8px;background:#e8edf7;color:#002fa7;font-size:10px;letter-spacing:1px">自动回信 · 已收悉</span></td></tr></table></td></tr><tr><td style="padding:28px;font-family:Georgia,'Songti SC',serif;font-size:16px;line-height:1.9">${paragraphs}<table role="presentation" width="100%"><tr><td style="padding-top:8px;font-family:Georgia,'Times New Roman',serif">Someone Once Said</td><td width="44" align="right"><div style="width:32px;height:32px;background:#002fa7">&nbsp;</div></td></tr></table></td></tr><tr><td style="padding:0 28px 23px"><table role="presentation" width="100%" style="border-top:1px dashed #d8d6cd"><tr><td width="132" valign="middle" style="padding-top:19px"><img src="${qr}" width="122" height="122" alt="Someone Once Said 微信二维码（也可查看附件）" style="display:block;border:1px solid #e4e2da;padding:5px;background:#fff;width:122px;height:122px"></td><td valign="middle" style="padding:19px 0 0 16px"><div style="font-size:10px;letter-spacing:1px;color:#002fa7;margin-bottom:8px">推荐扫码关注</div><div style="font:18px/1.6 Georgia,'Songti SC',serif;margin-bottom:6px">把下一封来信，留给自己</div><div style="color:#777a70;font-size:12px;line-height:1.8">微信扫一扫，关注 Someone Once Said。<br>谢谢你把这里收进日常。</div></td></tr></table></td></tr><tr><td style="padding:14px 28px 17px;border-top:1px solid #d8d6cd;font-size:11px;color:#777a70">一封简短的确认 · 不打断阅读 <span style="color:#002fa7">↗</span></td></tr></table></td></tr></table></body></html>`;
+function renderBody(body) {
+  return String(body).split(/\n\s*\n/).map(p => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
-module.exports = { DEFAULT_SUBJECT, DEFAULT_BODY, QR_PATH, renderTemplate };
+function renderTemplate({ subject = DEFAULT_SUBJECT, body = DEFAULT_BODY, template = DEFAULT_TEMPLATE } = {}) {
+  const values = { subject: esc(subject), body: renderBody(body) };
+  return String(template ?? DEFAULT_TEMPLATE).replace(/\{\{\s*(subject|body)\s*\}\}/gi, (_, key) => values[key.toLowerCase()]);
+}
+module.exports = { DEFAULT_SUBJECT, DEFAULT_BODY, DEFAULT_TEMPLATE, renderTemplate };

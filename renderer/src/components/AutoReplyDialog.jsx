@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Button, Dialog, Inline, Input, Select, Switch, Text, Textarea } from '@oncesaid/ui'
+import { Alert, Button, Dialog, Input, Select, Switch, Textarea } from '@oncesaid/ui'
 import { requireApi } from '../api.js'
+import { Inline } from './layout.jsx'
 import { toast } from '../toast.jsx'
 
 const logLabels = {
@@ -17,7 +18,15 @@ function checkSummary(run) {
   return `检查 ${run.scanned} 封，已回复 ${run.sent} 封${reasons.length ? `；${reasons.join('，')}` : ''}`
 }
 
-const emptyValues = { enabled: false, selfEmail: '', folderId: '', intervalSeconds: 60, subject: '', body: '' }
+const emptyValues = { enabled: false, selfEmail: '', folderId: '', intervalSeconds: 60, subject: '', body: '', template: '' }
+
+const previewCsp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">'
+
+function withPreviewCsp(html) {
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, tag => `${tag}${previewCsp}`)
+  if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, tag => `${tag}<head>${previewCsp}</head>`)
+  return `<!doctype html><html><head><meta charset="utf-8">${previewCsp}</head><body>${html}</body></html>`
+}
 
 export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefreshStatus }) {
   const [values, setValues] = useState(emptyValues)
@@ -47,6 +56,7 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
           intervalSeconds: config.intervalSeconds || 60,
           subject: config.subject || '',
           body: config.body || '',
+          template: config.template || '',
         })
         setError('')
         setBusy(false)
@@ -62,15 +72,15 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
     let cancelled = false
     const timer = setTimeout(async () => {
       try {
-        const html = await requireApi().previewAutoReply({ subject: values.subject, body: values.body })
+        const html = await requireApi().previewAutoReply({ subject: values.subject, body: values.body, template: values.template })
         if (cancelled) return
-        setPreview(html.replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">'))
+        setPreview(withPreviewCsp(html))
       } catch (e) {
         if (!cancelled) setError(e.message)
       }
     }, 200)
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [open, values.subject, values.body])
+  }, [open, values.subject, values.body, values.template])
 
   useEffect(() => {
     if (open) onRefreshStatus()
@@ -97,11 +107,11 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
     ? `检查失败：${status.lastError}`
     : running
       ? status.busy
-        ? '正在处理来信…'
+        ? '正在处理…'
         : status.lastRun
           ? checkSummary(status.lastRun)
-          : `已开启${demo ? ' · 演示模式' : ''} · 等待下一次检查`
-      : '已关闭 · 不会自动发送'
+          : `已开启${demo ? ' · 演示模式' : ''}`
+      : '未开启'
 
   async function save(event) {
     event.preventDefault()
@@ -121,34 +131,30 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
           if (!next && busy) return
           onOpenChange(next)
         }}
-        title="给每一封来信，一个回声。"
-        description="用你的固定模板，自动发送一封收悉确认。"
+        title="自动回复"
         closeLabel="关闭自动回复设置"
         footer={
-          <Inline justify="between" className="dialog-actions">
-            <Text size="sm" tone="muted">已发送、跳过和待确认的记录会保存在本机。</Text>
-            <Inline>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={busy || !running}
-                onClick={() => run(async () => {
-                  const next = await requireApi().stopAutoReply()
-                  set('enabled', false)
-                  return next
-                }, '自动回复已关闭。')}
-              >
-                立即关闭
-              </Button>
-              <Button
-                type="submit"
-                form="auto-reply-form"
-                disabled={busy}
-                data-agent-confirm={values.enabled ? '开启后会自动回复之后收到的新邮件' : undefined}
-              >
-                {busy ? '正在处理…' : values.enabled ? '保存并开启' : '保存设置'}
-              </Button>
-            </Inline>
+          <Inline>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy || !running}
+              onClick={() => run(async () => {
+                const next = await requireApi().stopAutoReply()
+                set('enabled', false)
+                return next
+              }, '自动回复已关闭。')}
+            >
+              立即关闭
+            </Button>
+            <Button
+              type="submit"
+              form="auto-reply-form"
+              disabled={busy}
+              data-agent-confirm={values.enabled ? '开启后会自动回复之后收到的新邮件' : undefined}
+            >
+              {busy ? '正在处理…' : values.enabled ? '保存并开启' : '保存设置'}
+            </Button>
           </Inline>
         }
       >
@@ -157,7 +163,7 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
             <div className="auto-fields">
               <Switch
                 label="开启自动回复"
-                description={demo ? '演示模式 · 仅模拟发送' : '真实邮箱 · 开启后会自动发送邮件'}
+                description={demo ? '演示模式，仅模拟发送' : '开启后自动发送邮件'}
                 checked={values.enabled}
                 onCheckedChange={checked => set('enabled', checked)}
                 disabled={busy}
@@ -202,23 +208,30 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
               />
               <Textarea
                 label="回复正文"
-                description="品牌签名与二维码会自动保留"
-                rows={9}
+                description="纯文本，按空行分段并自动转义"
+                rows={7}
                 maxLength={10000}
                 required
                 value={values.body}
                 onValueChange={value => set('body', value)}
                 disabled={busy}
               />
-              <p className="auto-help">发送主题会加「[自动回复]」。自动邮件、订阅、退信和自己的邮件会跳过；同一发件人或回复地址 24 小时内最多回复一次。</p>
-              <p className="auto-help">应用运行时生效，完全退出后停止。每轮最多检查最近 500 封、回复 10 封。二维码使用内嵌图片，并附带原图供下载。</p>
+              <Textarea
+                label="邮件 HTML 模板"
+                description="可用占位符：{{subject}} 主题、{{body}} 正文"
+                rows={9}
+                maxLength={20000}
+                required
+                value={values.template}
+                onValueChange={value => set('template', value)}
+                disabled={busy}
+              />
+              <p className="auto-help">主题前自动加「[自动回复]」。自动邮件、订阅、退信和自己的邮件会跳过；同一发件人或回复地址 24 小时内最多回复一次。</p>
+              <p className="auto-help">应用运行时生效，完全退出后停止。每轮最多检查最近 500 封、回复 10 封。</p>
             </div>
 
             <div className="auto-preview-pane">
-              <div className="auto-preview-label">
-                <span>邮件预览</span>
-                <span>HTML · 原模板文案与二维码</span>
-              </div>
+              <div className="auto-preview-label">邮件预览</div>
               <iframe
                 className="auto-preview"
                 sandbox=""
@@ -226,7 +239,6 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
                 title="自动回复模板预览"
                 srcDoc={preview}
               />
-              <div className="auto-preview-note">不同邮箱的排版可能略有差异；部分邮箱会隐藏内嵌图片。</div>
             </div>
           </div>
 
@@ -265,12 +277,12 @@ export function AutoReplyDialog({ open, onOpenChange, status, onStatus, onRefres
                   <div>{log.subject}<br /><span>{log.reason}</span></div>
                 </div>
               )) : (
-                <p className="auto-no-logs">还没有处理记录。开启后可在演示邮箱里模拟一封新来信。</p>
+                <p className="auto-no-logs">暂无记录</p>
               )}
             </div>
           </section>
 
-          {error ? <p className="form-error" role="alert">{error}</p> : null}
+          {error ? <Alert tone="danger" className="form-error" title={error} /> : null}
         </form>
       </Dialog>
     </div>

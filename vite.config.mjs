@@ -13,6 +13,9 @@ export default defineConfig({
   root: 'renderer',
   base: './',
   plugins: [react(), classicScript],
+  resolve: {
+    dedupe: ['react', 'react-dom', '@ui-sdk/react', '@ui-sdk/core'],
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

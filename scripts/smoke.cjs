@@ -47,7 +47,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelectorAll('.mail-item').length === 2);
     assert.match(await page.locator('[data-theme-part="page-header"]').innerText(), /2 封未读/);
 
-    await page.getByRole('radio', { name: '全部邮件', exact: true }).click();
+    await page.getByRole('radio', { name: '全部', exact: true }).click();
     await page.waitForFunction(() => document.querySelectorAll('.mail-item').length === 7);
 
     const search = page.getByRole('searchbox', { name: '搜索当前文件夹' });
@@ -66,7 +66,7 @@ async function main() {
     await page.getByText('这里暂时没有邮件', { exact: true }).waitFor();
 
     await page.getByRole('button', { name: '邮箱连接设置', exact: true }).click();
-    const settings = page.getByRole('dialog', { name: '连接你的邮件空间' });
+    const settings = page.getByRole('dialog', { name: '邮箱连接' });
     await settings.waitFor();
     await page.getByLabel(/mail-cli 路径/).fill('/nonexistent/mail-cli');
     await settings.getByRole('button', { name: '连接邮箱', exact: true }).click();
@@ -78,11 +78,17 @@ async function main() {
     const invalid = await page.evaluate(async () => { try { await window.clawMail.mark({ id: 'a,b', folderId: '1', read: true }); return 'accepted'; } catch (e) { return e.message; } });
     assert.match(invalid, /每次只能/);
     await page.getByRole('button', { name: /^自动回复/ }).click();
-    const autoDialog = page.getByRole('dialog', { name: '给每一封来信，一个回声。' });
+    const autoDialog = page.getByRole('dialog', { name: '自动回复' });
     await autoDialog.waitFor();
     const previewFrame = page.frameLocator('iframe[title="自动回复模板预览"]');
-    await previewFrame.getByText('你的邮件已经抵达。谢谢你把想法寄来。', { exact: true }).waitFor();
-    assert.equal(await previewFrame.locator('img').count(), 1);
+    await previewFrame.getByText('你的邮件已收到，我会尽快回复。', { exact: true }).waitFor();
+    assert.equal(await previewFrame.locator('img').count(), 0);
+    const templateField = autoDialog.getByLabel('邮件 HTML 模板');
+    assert.match(await templateField.inputValue(), /\{\{body\}\}/);
+    const originalTemplate = await templateField.inputValue();
+    await templateField.fill('<section><h1>{{subject}}</h1>{{body}}</section>');
+    await previewFrame.getByRole('heading', { name: '已收到你的邮件' }).waitFor();
+    await templateField.fill(originalTemplate);
     const autoSwitch = page.getByRole('switch', { name: /开启自动回复/ });
     assert.equal(await autoSwitch.isChecked(), false);
     await autoSwitch.check();
@@ -107,7 +113,7 @@ async function main() {
     await page.getByRole('button', { name: '关闭自动回复设置' }).click();
     await page.getByRole('button', { name: /^已发送/ }).click();
     await page.getByRole('heading', { name: /\[自动回复\]/ }).waitFor();
-    await page.frameLocator('iframe[title="邮件 HTML 正文"]').getByText('愿每一次表达，都有回声。', { exact: true }).waitFor();
+    await page.frameLocator('iframe[title="邮件 HTML 正文"]').getByText('你的邮件已收到，我会尽快回复。', { exact: true }).waitFor();
     await page.getByRole('button', { name: /^收件箱/ }).click();
     await page.locator('.mail-item').filter({ hasText: 'onerror' }).click();
     const attackHeading = page.getByRole('heading', { name: '<img src=x onerror=alert(1)>' });
@@ -133,8 +139,8 @@ async function main() {
     if (process.argv.includes('--live')) {
       await page.getByRole('button', { name: '邮箱连接设置', exact: true }).click();
       await page.getByLabel(/mail-cli 路径/).fill('');
-      await page.getByRole('dialog', { name: '连接你的邮件空间' }).getByRole('button', { name: '连接邮箱', exact: true }).click();
-      await page.getByRole('dialog', { name: '连接你的邮件空间' }).waitFor({ state: 'hidden', timeout: 40000 });
+      await page.getByRole('dialog', { name: '邮箱连接' }).getByRole('button', { name: '连接邮箱', exact: true }).click();
+      await page.getByRole('dialog', { name: '邮箱连接' }).waitFor({ state: 'hidden', timeout: 40000 });
       await page.locator('.reader-subject').waitFor({ timeout: 40000 });
       assert.equal((await page.evaluate(() => window.clawMail.getConnection())).mode, 'live');
       const count = await page.locator('.mail-item').count();
@@ -149,7 +155,7 @@ async function main() {
     assert.deepEqual(errors, []);
     const cspErrors = warnings.filter(w => /Content Security Policy|Refused to|violat.*directive/i.test(w));
     assert.deepEqual(cspErrors, [], 'no CSP errors while rendering safe mail');
-    console.log('Electron UI checks passed: mail reader, auto-reply template/QR preview, demo send, history, cooldown, stop, IPC validation, HTML isolation, agent bridge.');
+    console.log('Electron UI checks passed: mail reader, auto-reply template preview and customization, demo send, history, cooldown, stop, IPC validation, HTML isolation, agent bridge.');
   } finally {
     if (app) await app.close();
     await fs.rm(dataDir, { recursive: true, force: true });

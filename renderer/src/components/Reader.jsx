@@ -1,21 +1,23 @@
-import { Button, EmptyState, Panel, SegmentedControl, Text } from '@oncesaid/ui'
+import { Alert, Avatar, Button, SegmentedControl } from '@oncesaid/ui'
 import { Icon } from '../icons.jsx'
+import { EmptyState } from './layout.jsx'
 import { emailAddress, formatDate, plainText, safeEmailHtml, sender } from '../mail-html.js'
 
 export function Reader({
-  detail, detailLoading, detailError, folderName, format, onFormat,
+  detail, detailLoading, detailError, format, onFormat,
   onMarkRead, marking, onSaveAttachment,
 }) {
   if (!detail) {
     return (
-      <Panel className="reader-panel">
+      <section className="reader-pane" aria-label="邮件内容">
         <div className="reader-empty-wrap">
-          <EmptyState
-            title={detailError ? '这封邮件暂时无法打开' : detailLoading ? '正在打开邮件' : '给阅读留一点空间'}
-            description={detailError || (detailLoading ? '稍等，正在读取正文…' : '选择一封邮件，从这里开始。')}
-          />
+          {detailError ? (
+            <Alert tone="danger" className="reader-alert" title="无法打开这封邮件">{detailError}</Alert>
+          ) : (
+            <EmptyState title={detailLoading ? '正在加载…' : '选择一封邮件'} />
+          )}
         </div>
-      </Panel>
+      </section>
     )
   }
 
@@ -23,26 +25,29 @@ export function Reader({
   const showHtml = format === 'html' && detail.html
 
   return (
-    <Panel className="reader-panel">
+    <section className="reader-pane" aria-label="邮件内容">
       <div className="reader-layout">
         <div className="reader-toolbar">
-          <div className="reader-breadcrumb">
-            <Text size="sm" tone="muted">{folderName}</Text>
-            <Icon name="chevron" size={12} />
-            <Text size="sm">邮件详情</Text>
+          <div className="reader-toolbar-start">
+            {detail.html ? (
+              <SegmentedControl
+                aria-label="正文格式"
+                options={[{ value: 'html', label: '排版' }, { value: 'text', label: '纯文本' }]}
+                value={format}
+                onValueChange={onFormat}
+              />
+            ) : null}
           </div>
-          <Button variant="secondary" size="sm" onClick={onMarkRead} disabled={marking}>
+          <Button variant="secondary" onClick={onMarkRead} disabled={marking}>
             <Icon name={detail.read ? 'mail' : 'check'} size={16} />
-            标为{detail.read ? '未读' : '已读'}
+            {detail.read ? '标为未读' : '标为已读'}
           </Button>
         </div>
 
-        <div className="reader-header">
+        <header className="reader-header">
           <h2 className="reader-subject">{detail.subject}</h2>
           <div className="sender-row">
-            <span className="sender-avatar" aria-hidden="true">
-              {sender(detail.from).slice(0, 1).toUpperCase()}
-            </span>
+            <Avatar aria-hidden="true" fallback={sender(detail.from).slice(0, 1).toUpperCase()} />
             <div className="sender-info">
               <div className="sender-line">
                 <strong>{sender(detail.from)}</strong>
@@ -54,19 +59,7 @@ export function Reader({
             </div>
             <time className="sent-date" title={detail.date}>{formatDate(detail.date, true)}</time>
           </div>
-        </div>
-
-        <div className="reader-options">
-          <Text size="sm" tone="muted" title="远程图片与脚本已屏蔽">安全阅读模式</Text>
-          {detail.html ? (
-            <SegmentedControl
-              aria-label="正文格式"
-              options={[{ value: 'html', label: '排版' }, { value: 'text', label: '纯文本' }]}
-              value={format}
-              onValueChange={onFormat}
-            />
-          ) : null}
-        </div>
+        </header>
 
         <div className="reader-body">
           {showHtml ? (
@@ -100,6 +93,6 @@ export function Reader({
           </div>
         ) : null}
       </div>
-    </Panel>
+    </section>
   )
 }

@@ -42,7 +42,7 @@ function createDemo() {
       return id;
     },
     async sendReply({ to, subject, html }) {
-      data.unshift({ id: `demo-sent-${Date.now()}-${++sequence}`, folderId: '3', from: 'Someone Once Said <you@claw.163.com>', to, cc: '', subject, html, text: '', date: new Date().toISOString(), read: true, attachments: [] });
+      data.unshift({ id: `demo-sent-${Date.now()}-${++sequence}`, folderId: '3', from: 'You <you@claw.163.com>', to, cc: '', subject, html, text: '', date: new Date().toISOString(), read: true, attachments: [] });
       return { simulated: true };
     },
   };

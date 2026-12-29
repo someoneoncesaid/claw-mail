@@ -63,8 +63,8 @@ function registerHandlers() {
   handle('auto-reply:stop', () => autoReply.stop());
   handle('auto-reply:check', () => autoReply.checkNow());
   handle('auto-reply:preview', payload => {
-    if (!payload || typeof payload.subject !== 'string' || payload.subject.length > 200 || typeof payload.body !== 'string' || payload.body.length > 10000) throw new Error('模板内容无效。');
-    return renderTemplate({ subject: payload.subject, body: payload.body });
+    if (!payload || typeof payload.subject !== 'string' || payload.subject.length > 200 || typeof payload.body !== 'string' || payload.body.length > 10000 || typeof payload.template !== 'string' || payload.template.length > 20000) throw new Error('模板内容无效。');
+    return renderTemplate({ subject: payload.subject, body: payload.body, template: payload.template });
   });
   handle('auto-reply:demo', async () => {
     if (settings.mode !== 'demo') throw new Error('模拟来信仅在演示邮箱中可用。');

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AppShell, ThemeRoot } from '@oncesaid/ui'
+import { ThemeRoot } from '@oncesaid/ui'
+import { ScreenShell } from '@oncesaid/filter-bar'
 import { requireApi } from './api.js'
 import { Sidebar } from './components/Sidebar.jsx'
 import { TopBar } from './components/TopBar.jsx'
@@ -10,6 +11,21 @@ import { AutoReplyDialog } from './components/AutoReplyDialog.jsx'
 import { Toasts, toast } from './toast.jsx'
 
 const PAGE_SIZE = 30
+const THEME_KEY = 'claw-mail-theme'
+const SIDEBAR_KEY = 'claw-mail-sidebar'
+
+function readStored(key) {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+
+function writeStored(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {
+    // Storage is best-effort; the current session still keeps its state.
+  }
+}
 
 export function App() {
   const [settings, setSettings] = useState(null)
@@ -34,9 +50,35 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [autoOpen, setAutoOpen] = useState(false)
   const [autoStatus, setAutoStatus] = useState(null)
+  const [collapsed, setCollapsed] = useState(() => readStored(SIDEBAR_KEY) === '1')
+  const [themeMode, setThemeMode] = useState(() => {
+    const stored = readStored(THEME_KEY)
+    return stored === 'light' || stored === 'dark' ? stored : 'system'
+  })
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   const listVersion = useRef(0)
   const detailVersion = useRef(0)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = event => setSystemDark(event.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  function toggleSidebar() {
+    setCollapsed(current => {
+      const next = !current
+      writeStored(SIDEBAR_KEY, next ? '1' : '0')
+      return next
+    })
+  }
+
+  function changeTheme(next) {
+    setThemeMode(next)
+    writeStored(THEME_KEY, next === 'system' ? null : next)
+  }
 
   async function openMessage(id, folder = folderId) {
     const version = ++detailVersion.current
@@ -242,10 +284,15 @@ export function App() {
 
   const activeFolder = folders.find(folder => folder.id === folderId)
   const unreadCount = activeFolder?.unread || 0
+  const appearance = themeMode === 'system' ? (systemDark ? 'dark' : 'light') : themeMode
 
   return (
-    <ThemeRoot tone="white" className="claw-app">
-      <AppShell
+    <ThemeRoot tone="white" appearance={appearance} className="claw-app">
+      <ScreenShell
+        title={activeFolder?.name || '邮箱'}
+        description={`${unreadCount} 封未读${syncedAt ? ` · 更新于 ${syncedAt}` : ''}`}
+        collapsed={collapsed}
+        onToggle={toggleSidebar}
         navigation={
           <Sidebar
             settings={settings}
@@ -255,13 +302,12 @@ export function App() {
             autoStatus={autoStatus}
             onAutoReply={() => setAutoOpen(true)}
             onSettings={() => setSettingsOpen(true)}
+            themeMode={themeMode}
+            onThemeMode={changeTheme}
           />
         }
-        header={
+        actions={
           <TopBar
-            title={activeFolder?.name || '邮箱'}
-            unread={unreadCount}
-            syncedAt={syncedAt}
             searchText={searchText}
             onSearchText={setSearchText}
             onSearch={submitSearch}
@@ -291,7 +337,6 @@ export function App() {
             detail={detail}
             detailLoading={detailLoading}
             detailError={detailError}
-            folderName={activeFolder?.name || '邮箱'}
             format={format}
             onFormat={setFormat}
             onMarkRead={markRead}
@@ -299,7 +344,7 @@ export function App() {
             onSaveAttachment={saveAttachment}
           />
         </div>
-      </AppShell>
+      </ScreenShell>
 
       <SettingsDialog
         open={settingsOpen}

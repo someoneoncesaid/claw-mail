@@ -1,27 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
-  <title>Claw Mail — a sealed letter</title>
-  <defs>
-    <linearGradient id="tile" x1="204" y1="96" x2="824" y2="928" gradientUnits="userSpaceOnUse"><stop stop-color="#456750"/><stop offset=".5" stop-color="#345440"/><stop offset="1" stop-color="#294535"/></linearGradient>
-    <linearGradient id="paper" x1="512" y1="312" x2="512" y2="736" gradientUnits="userSpaceOnUse"><stop stop-color="#FDFBF4"/><stop offset="1" stop-color="#EDEEE3"/></linearGradient>
-    <linearGradient id="flap" x1="512" y1="314" x2="512" y2="558" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFF8"/><stop offset="1" stop-color="#EEEFE4"/></linearGradient>
-    <linearGradient id="wax" x1="463" y1="455" x2="571" y2="596" gradientUnits="userSpaceOnUse"><stop stop-color="#E59A78"/><stop offset="1" stop-color="#CE7757"/></linearGradient>
-    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="15" stdDeviation="18" flood-color="#162C20" flood-opacity=".22"/></filter>
-    <filter id="letter-shadow" x="124" y="255" width="776" height="562" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="20" stdDeviation="21" flood-color="#142D1E" flood-opacity=".3"/></filter>
-    <filter id="wax-shadow" x="408" y="425" width="208" height="216" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#674C36" flood-opacity=".2"/></filter>
-  </defs>
-  <g filter="url(#tile-shadow)"><rect x="64" y="64" width="896" height="896" rx="204" fill="url(#tile)"/></g>
-  <rect x="66" y="66" width="892" height="892" rx="202" stroke="#E3EAD8" stroke-opacity=".18" stroke-width="4"/>
-  <g filter="url(#letter-shadow)">
-    <rect x="202" y="312" width="620" height="414" rx="58" fill="url(#paper)"/>
-    <path d="M220 697L437 515M804 697L587 515" stroke="#C8D1BF" stroke-opacity=".72" stroke-width="9" stroke-linecap="round"/>
-    <path d="M217 341C224 323 240 312 260 312H764C784 312 800 323 807 341L547 548C526 565 498 565 477 548L217 341Z" fill="url(#flap)"/>
-    <path d="M219 344L477 550C498 567 526 567 547 550L805 344" stroke="#BBC8B2" stroke-opacity=".6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <g filter="url(#wax-shadow)">
-    <circle cx="512" cy="527" r="79" fill="url(#wax)"/>
-    <circle cx="512" cy="527" r="68" stroke="#F5C0A0" stroke-opacity=".46" stroke-width="3"/>
-    <g transform="translate(457 470) scale(3.44)" stroke="#FFF7E7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 7c-4 1-5 6-2 9l5 4v6M24 7c4 1 5 6 2 9l-5 4v6M8 7l1 7 5-3-3-7M24 7l-1 7-5-3 3-7M11 20h10M16 17v10"/>
-    </g>
+  <title>Claw Mail</title>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#F9F6EF"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="184.5" stroke="#15171A" stroke-opacity=".08" stroke-width="3"/>
+  <g transform="translate(212 212) scale(25)">
+    <path d="M2 9.85C2 7.435 2 5.904 2.952 4.952C3.904 4 5.435 4 7.85 4L16.15 4C18.565 4 20.096 4 21.048 4.952C22 5.904 22 7.435 22 9.85L22 14.15C22 16.565 22 18.096 21.048 19.048C20.096 20 18.565 20 16.15 20L7.85 20C5.435 20 3.904 20 2.952 19.048C2 18.096 2 16.565 2 14.15Z" fill="none" stroke="#D2613F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.048 4.952A9.822 9.822 0 0 1 2.952 4.952" fill="none" stroke="#D2613F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

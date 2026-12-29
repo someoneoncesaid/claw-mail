@@ -1,6 +1,6 @@
 import {
+  Alert,
   Button,
-  EmptyState,
   Pagination,
   PaginationEllipsis,
   PaginationItem,
@@ -8,11 +8,10 @@ import {
   PaginationList,
   PaginationNext,
   PaginationPrevious,
-  Panel,
   ScrollArea,
   SegmentedControl,
-  Text,
 } from '@oncesaid/ui'
+import { EmptyState, Text } from './layout.jsx'
 import { formatDate, sender } from '../mail-html.js'
 
 const PAGE_SIZE = 30
@@ -26,11 +25,74 @@ export function MailPanel({
   const range = messages.length ? `第 ${offset + 1}–${offset + messages.length} 封` : '0 封邮件'
 
   return (
-    <Panel
-      className="list-panel"
-      footer={
-        <div className="list-footer">
-          <Text size="sm" tone="muted">{range}</Text>
+    <section className="list-pane" aria-label="邮件列表">
+      <div className="list-head">
+        <SegmentedControl
+          aria-label="筛选邮件"
+          options={[
+            { value: 'all', label: '全部' },
+            { value: 'unread', label: '未读' },
+          ]}
+          value={unreadOnly ? 'unread' : 'all'}
+          onValueChange={value => onFilter(value === 'unread')}
+        />
+      </div>
+
+      {truncated ? (
+        <Alert tone="warning" className="list-alert" title="仅显示前 500 条匹配结果">
+          请缩小关键词范围。
+        </Alert>
+      ) : null}
+
+      <ScrollArea className="mail-scroll" viewportLabel="邮件列表">
+        {error ? (
+          <div className="list-state">
+            <Alert
+              tone="danger"
+              title="无法读取邮件"
+              actions={<Button variant="secondary" size="sm" onClick={onRetry}>重试</Button>}
+            >
+              {error}
+            </Alert>
+          </div>
+        ) : loading ? (
+          <div className="list-state" role="status">
+            <Text size="sm" tone="muted">正在加载…</Text>
+          </div>
+        ) : messages.length ? (
+          <ul className="mail-list">
+            {messages.map((message, index) => {
+              const preview = message.preview || (message.to ? `收件人：${message.to}` : '')
+              return (
+                <li key={message.id} style={{ '--row-index': Math.min(index, 12) }}>
+                  <Button
+                    variant="ghost"
+                    className={`mail-item${message.read ? '' : ' unread'}`}
+                    aria-current={message.id === selectedId ? 'true' : undefined}
+                    onClick={() => onSelect(message.id)}
+                  >
+                    <span className="mail-top">
+                      {message.read ? null : <span className="unread-dot" aria-hidden="true" />}
+                      <span className="mail-sender">{sender(message.from)}</span>
+                      <time className="mail-date">{formatDate(message.date)}</time>
+                    </span>
+                    <span className="mail-subject">{message.subject}</span>
+                    {preview ? <span className="mail-preview">{preview}</span> : null}
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <EmptyState
+            title={keyword ? '没有找到匹配的邮件' : unreadOnly ? '没有未读邮件' : '这里暂时没有邮件'}
+          />
+        )}
+      </ScrollArea>
+
+      <div className="list-footer">
+        <Text size="sm" tone="muted">{range}</Text>
+        {pageCount > 1 ? (
           <Pagination label="邮件分页" pageCount={pageCount} onPageChange={onPage}>
             <PaginationList>
               {({ items }) => (
@@ -48,69 +110,8 @@ export function MailPanel({
               )}
             </PaginationList>
           </Pagination>
-        </div>
-      }
-    >
-      <div className="list-head">
-        <SegmentedControl
-          aria-label="筛选邮件"
-          options={[
-            { value: 'all', label: '全部邮件' },
-            { value: 'unread', label: '未读' },
-          ]}
-          value={unreadOnly ? 'unread' : 'all'}
-          onValueChange={value => onFilter(value === 'unread')}
-        />
-        <Text size="sm" tone="muted">最新优先</Text>
+        ) : null}
       </div>
-
-      {keyword || truncated ? (
-        <div className="search-summary">
-          {keyword ? `搜索「${keyword}」 · 主题 / 发件人 / 收件人` : ''}
-          {truncated ? ' · 最多显示 500 条匹配结果，请缩小关键词范围。' : ''}
-        </div>
-      ) : null}
-
-      <ScrollArea className="mail-scroll" viewportLabel="邮件列表">
-        {error ? (
-          <div className="list-state">
-            <strong>暂时无法读取邮件</strong>
-            <p>{error}</p>
-            <Button variant="secondary" size="sm" onClick={onRetry}>重新加载</Button>
-          </div>
-        ) : loading ? (
-          <div className="list-state">
-            <strong>正在整理你的邮件…</strong>
-            <p>稍等片刻</p>
-          </div>
-        ) : messages.length ? (
-          <ul className="mail-list">
-            {messages.map((message, index) => (
-              <li key={message.id} style={{ '--row-index': Math.min(index, 12) }}>
-                <Button
-                  variant="ghost"
-                  className={`mail-item${message.read ? '' : ' unread'}`}
-                  aria-current={message.id === selectedId ? 'true' : undefined}
-                  onClick={() => onSelect(message.id)}
-                >
-                  <span className="mail-top">
-                    {message.read ? null : <span className="unread-dot" aria-hidden="true" />}
-                    <span className="mail-sender">{sender(message.from)}</span>
-                    <time className="mail-date">{formatDate(message.date)}</time>
-                  </span>
-                  <span className="mail-subject">{message.subject}</span>
-                  <span className="mail-preview">{message.preview || (message.to && `收件人：${message.to}`) || '打开阅读这封邮件'}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title={keyword ? '没有找到匹配的邮件' : unreadOnly ? '未读邮件已清空' : '这里暂时没有邮件'}
-            description={keyword ? '换个关键词试试，或清空搜索。' : '留一点空白，也很好。'}
-          />
-        )}
-      </ScrollArea>
-    </Panel>
+    </section>
   )
 }

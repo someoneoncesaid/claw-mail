@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { createAgent, registerTools } from '@ui-sdk/react/agent'
 import '@oncesaid/ui/components.css'
+import '@oncesaid/filter-bar/styles.css'
 import './app.css'
 import { App } from './App.jsx'
 

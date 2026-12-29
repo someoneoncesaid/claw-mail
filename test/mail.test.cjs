@@ -83,9 +83,11 @@ test('demo mode filters and marks only in-memory messages', async () => {
   assert.equal((await createDemo().folders())[0].unread, 3);
 });
 
-test('HTML replies use a private temporary body file and the QR attachment, then clean up', async () => {
+test('HTML replies use a private temporary body file and staged attachment, then clean up', async () => {
   let bodyPath, stagedAttachment;
-  const source = require('../electron/reply-template.cjs').QR_PATH;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claw-attach-'));
+  const source = path.join(dir, 'fixture.jpg');
+  fs.writeFileSync(source, 'attachment bytes');
   const { client, cleanup } = fakeClient((_exe, args, options, cb) => {
     bodyPath = args[args.indexOf('--body-file') + 1];
     assert.equal(fs.readFileSync(bodyPath, 'utf8'), '<p>template content</p>');
@@ -102,7 +104,7 @@ test('HTML replies use a private temporary body file and the QR attachment, then
     await client.sendReply({ to: 'alice@example.com', subject: '[自动回复] 收到', html: '<p>template content</p>', attachmentPath: source });
     assert.equal(fs.existsSync(bodyPath), false);
     assert.equal(fs.existsSync(stagedAttachment), false);
-  } finally { cleanup(); }
+  } finally { cleanup(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('missing source attachment fails before invoking the CLI', async () => {

@@ -17,28 +17,26 @@ async function main() {
       const path = require('node:path');
       const fs = require('node:fs');
       const { execFile } = require('node:child_process');
-      const crypto = require('node:crypto');
       const { createClient } = require(path.join(app.getAppPath(), 'electron/cli.cjs'));
-      const { QR_PATH, renderTemplate } = require(path.join(app.getAppPath(), 'electron/reply-template.cjs'));
-      let stagedPath, bodyPath;
+      const { renderTemplate } = require(path.join(app.getAppPath(), 'electron/reply-template.cjs'));
+      let bodyPath;
+      let attached = false;
       const client = createClient({ cliPath: stub, profile: '' }, (_file, args, _options, callback) => {
-        stagedPath = args[args.indexOf('--attach') + 1];
         bodyPath = args[args.indexOf('--body-file') + 1];
-        const script = `process.noAsar=true;const fs=require('node:fs'),crypto=require('node:crypto');const [attachment,body]=process.argv.slice(1);const bytes=fs.readFileSync(attachment);const html=fs.readFileSync(body,'utf8');console.log(JSON.stringify({success:true,data:{bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),html:html.includes('Someone Once Said'),external:!attachment.includes('app.asar')}}));`;
+        attached = args.includes('--attach');
+        const script = `process.noAsar=true;const fs=require('node:fs');const [body]=process.argv.slice(1);const html=fs.readFileSync(body,'utf8');console.log(JSON.stringify({success:true,data:{html:html.includes('你的邮件已收到，我会尽快回复。'),external:!body.includes('app.asar')}}));`;
         // This child has ordinary Node filesystem access, just like the native mail-cli.
-        execFile(process.execPath, ['-e', script, stagedPath, bodyPath], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, encoding: 'utf8' }, callback);
+        execFile(process.execPath, ['-e', script, bodyPath], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, encoding: 'utf8' }, callback);
       });
-      const data = await client.sendReply({ to: 'nobody@example.invalid', subject: 'Offline regression check', html: renderTemplate(), attachmentPath: QR_PATH });
-      return { packaged: app.isPackaged, sourceInAsar: QR_PATH.includes('app.asar/'), expected: crypto.createHash('sha256').update(fs.readFileSync(QR_PATH)).digest('hex'), ...data, cleaned: !fs.existsSync(stagedPath) && !fs.existsSync(bodyPath) };
+      const data = await client.sendReply({ to: 'nobody@example.invalid', subject: 'Offline regression check', html: renderTemplate() });
+      return { packaged: app.isPackaged, attached, ...data, cleaned: !fs.existsSync(bodyPath) };
     }, stub);
     assert.equal(result.packaged, true);
-    assert.equal(result.sourceInAsar, true);
+    assert.equal(result.attached, false);
     assert.equal(result.external, true);
     assert.equal(result.html, true);
     assert.equal(result.cleaned, true);
-    assert.ok(result.bytes > 1000);
-    assert.equal(result.sha256, result.expected);
-    console.log('Packaged send regression passed: external process reads byte-identical QR and HTML outside app.asar; temporary files cleaned; no mail sent.');
+    console.log('Packaged send regression passed: external process reads rendered HTML outside app.asar; temporary files cleaned; no mail sent.');
   } finally {
     if (app) await app.close();
     await fs.rm(dir, { recursive: true, force: true });

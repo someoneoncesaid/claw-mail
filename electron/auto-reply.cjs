@@ -1,10 +1,10 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { DEFAULT_SUBJECT, DEFAULT_BODY, QR_PATH, renderTemplate } = require('./reply-template.cjs');
+const { DEFAULT_SUBJECT, DEFAULT_BODY, DEFAULT_TEMPLATE, renderTemplate } = require('./reply-template.cjs');
 const { redact } = require('./cli.cjs');
 const DAY = 24 * 60 * 60 * 1000;
-const defaults = () => ({ enabled: false, selfEmail: '', folderId: '1', intervalSeconds: 60, subject: DEFAULT_SUBJECT, body: DEFAULT_BODY });
+const defaults = () => ({ enabled: false, selfEmail: '', folderId: '1', intervalSeconds: 60, subject: DEFAULT_SUBJECT, body: DEFAULT_BODY, template: DEFAULT_TEMPLATE });
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const accountKey = settings => hash(JSON.stringify([settings.mode, settings.cliPath, settings.profile]));
 function recoverMissingQrFailures(data) {
@@ -71,7 +71,10 @@ function validateConfig(value) {
   if (![30, 60, 120, 300].includes(value.intervalSeconds)) throw new Error('检查间隔无效。');
   if (typeof value.subject !== 'string' || !value.subject.trim() || value.subject.length > 200 || /[\0\r\n]/.test(value.subject)) throw new Error('请填写 200 字以内的单行回复主题。');
   if (typeof value.body !== 'string' || !value.body.trim() || value.body.length > 10000 || /\0/.test(value.body)) throw new Error('请填写 10000 字以内的回复正文。');
-  return { enabled: value.enabled, selfEmail, folderId: value.folderId, intervalSeconds: value.intervalSeconds, subject: value.subject.trim(), body: value.body };
+  const template = value.template === undefined ? DEFAULT_TEMPLATE : value.template;
+  if (typeof template !== 'string' || !template.trim() || template.length > 20000 || /\0/.test(template)) throw new Error('请填写 20000 字以内的回复模板。');
+  if (!/\{\{\s*body\s*\}\}/i.test(template)) throw new Error('回复模板必须包含 {{body}} 占位符。');
+  return { enabled: value.enabled, selfEmail, folderId: value.folderId, intervalSeconds: value.intervalSeconds, subject: value.subject.trim(), body: value.body, template };
 }
 class AutoReply {
   constructor({ file, getConnection, getClient, now = Date.now, schedule = true }) {
@@ -88,7 +91,7 @@ class AutoReply {
   async initialize() {
     try {
       const data = JSON.parse(await fs.readFile(this.file, 'utf8'));
-      validateConfig(data.config);
+      data.config = validateConfig(data.config);
       if (!data.attempts || !data.cooldowns || !Array.isArray(data.logs) || !Number.isFinite(data.startedAt)) throw new Error('invalid state');
       this.data = data;
       for (const attempt of Object.values(this.data.attempts)) if (attempt.status === 'sending') attempt.status = 'uncertain';
@@ -206,7 +209,7 @@ class AutoReply {
             sent++;
             if (retry) counts.retried++;
             try {
-              await client.sendReply({ to: result.recipient, subject: `[自动回复] ${config.subject}`, html: renderTemplate(config), attachmentPath: QR_PATH });
+              await client.sendReply({ to: result.recipient, subject: `[自动回复] ${config.subject}`, html: renderTemplate(config) });
               this.data.attempts[key].status = 'sent';
               counts.sent++;
               Object.assign(this.data.logs[this.data.logs.length - 1], { status: 'sent', reason: this.getConnection().mode === 'demo' ? '演示回复，未发送真实邮件' : '发送成功' });
