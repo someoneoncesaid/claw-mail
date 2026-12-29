@@ -90,7 +90,7 @@ npm run downloads     # 运行 dist，并把三端安装包复制到 docs/downlo
 
 `docs/` 是纯静态的 Claw Mail 介绍页，不需要构建步骤。本地预览可运行 `python3 -m http.server 8000 --directory docs`，然后打开 `http://localhost:8000/`。页面中的「下载」区块链接到 `docs/downloads/`；运行 `npm run downloads` 会生成安装包与 `manifest.json`，页面会自动显示版本号和文件大小。
 
-`docs/downloads/` 已加入 `.gitignore`（单个安装包约 115–128 MB，超过 GitHub 单文件限制）。发布到 GitHub Pages 时需在部署前执行 `npm run downloads` 并把 `docs/`（含 `downloads/`）作为发布目录，或把安装包放到 Release / 对象存储后修改下载链接；Cloudflare Pages / EdgeOne Pages 也直接使用 `docs/` 作为输出目录。
+安装包本体发布在 GitHub Releases（`v<version>` 标签），单个约 115–128 MB，超过 GitHub 单文件限制，因此不进入 Git 历史。`docs/downloads/` 仅保留 `manifest.json`（版本、大小、SHA256 与 Release 下载地址），页面在非本机环境会自动使用 Release 链接；本机预览时 `npm run downloads` 复制的安装包可直接下载。发布新版本时运行 `npm run downloads`，把 `release/` 中的安装包上传到对应 Release，并提交更新后的 `docs/downloads/manifest.json` 与页面版本链接即可。
 
 ## 代码入口
 

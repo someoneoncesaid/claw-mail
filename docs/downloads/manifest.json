@@ -1,0 +1,37 @@
+{
+  "version": "0.2.3",
+  "files": [
+    {
+      "key": "mac-arm64",
+      "name": "claw-mail-mac-arm64.dmg",
+      "source": "Claw-Mail-0.2.3-mac-arm64.dmg",
+      "size": 130666779,
+      "sha256": "7c3459f9c22f025322533f3134baed4861dc35515cc448741568e623be4ba598",
+      "url": "https://github.com/someoneoncesaid/claw-mail/releases/download/v0.2.3/Claw-Mail-0.2.3-mac-arm64.dmg"
+    },
+    {
+      "key": "mac-x64",
+      "name": "claw-mail-mac-x64.dmg",
+      "source": "Claw-Mail-0.2.3-mac-x64.dmg",
+      "size": 134458008,
+      "sha256": "abd98a3f44bd5d946dcf2e58741ddda3009cf18eb50bf4aa3568aaa6bd8ca98f",
+      "url": "https://github.com/someoneoncesaid/claw-mail/releases/download/v0.2.3/Claw-Mail-0.2.3-mac-x64.dmg"
+    },
+    {
+      "key": "win-x64",
+      "name": "claw-mail-win-x64.exe",
+      "source": "Claw-Mail-0.2.3-win-x64.exe",
+      "size": 120911413,
+      "sha256": "368754f1216e43e2fbf5a6fef7fc8c3e2691b1dcaab22d783fbb065d4e13e0e9",
+      "url": "https://github.com/someoneoncesaid/claw-mail/releases/download/v0.2.3/Claw-Mail-0.2.3-win-x64.exe"
+    },
+    {
+      "key": "linux-x64",
+      "name": "claw-mail-linux-x86_64.AppImage",
+      "source": "Claw-Mail-0.2.3-linux-x86_64.AppImage",
+      "size": 125699980,
+      "sha256": "a40beb837d2588afd5589cf53bf53d4d24b08c8bcce41fb21ba2560d1ba266b6",
+      "url": "https://github.com/someoneoncesaid/claw-mail/releases/download/v0.2.3/Claw-Mail-0.2.3-linux-x86_64.AppImage"
+    }
+  ]
+}

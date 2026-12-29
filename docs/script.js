@@ -40,9 +40,10 @@
     .then(response => response.ok ? response.json() : null)
     .then(manifest => {
       if (!manifest) return;
+      const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
       for (const el of document.querySelectorAll('[data-download-version]')) el.textContent = manifest.version;
       for (const file of manifest.files || []) {
-        for (const link of document.querySelectorAll(`[data-download="${file.key}"]`)) link.href = `downloads/${file.name}`;
+        for (const link of document.querySelectorAll(`[data-download="${file.key}"]`)) link.href = !local && file.url ? file.url : `downloads/${file.name}`;
         for (const size of document.querySelectorAll(`[data-size="${file.key}"]`)) size.textContent = formatSize(file.size);
         for (const size of document.querySelectorAll(`a[data-download="${file.key}"] [data-size="${file.key}"]`)) size.textContent = `，${formatSize(file.size)}`;
       }

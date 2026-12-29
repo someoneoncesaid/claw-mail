@@ -4,4 +4,5 @@ release/
 *.log
 .env
 renderer/dist/
-docs/downloads/
+docs/downloads/*
+!docs/downloads/manifest.json
