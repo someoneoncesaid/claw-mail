@@ -80,6 +80,10 @@ npm run dist          # 生成当前系统的安装包
 
 本地 macOS 打包不配置签名或公证；对外分发前需配置开发者签名、公证和正式图标。Windows / Linux 打包目标已配置，需在相应平台实际构建验证。邮件下载使用 CLI 自身的网络，和 Electron 阅读界面的网络隔离规则互不影响。
 
+## 介绍页
+
+`docs/` 是纯静态的 Claw Mail 介绍页，不需要构建步骤。本地预览可运行 `python3 -m http.server 8000 --directory docs`，然后打开 `http://localhost:8000/`。发布到 GitHub Pages 时将源目录设为 `docs/`，或把整个 `docs/` 目录作为 Cloudflare Pages / EdgeOne Pages 等静态站点的输出目录。
+
 ## 代码入口
 
 ```text
@@ -97,6 +101,7 @@ renderer/src/mail-html.js 发件人/日期格式化与邮件 HTML 清理
 vite.config.mjs          渲染层构建配置（IIFE 单文件，适配 file://）
 test/mail.test.cjs       核心协议与错误处理测试
 scripts/smoke.cjs        Electron 桌面交互与安全验证
+docs/                    Claw Mail 静态介绍页（Pages 站点）
 ```
 
 需要使用独立配置目录时，可在启动前设置 `CLAW_MAIL_DATA_DIR` 为绝对路径。

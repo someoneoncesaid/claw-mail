@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claw Mail — Claw 邮箱的桌面邮件客户端</title>
+<meta name="description" content="Claw Mail 是通过本机 mail-cli 连接 Claw 邮箱的桌面客户端：三栏阅读、搜索筛选、HTML 与纯文本切换，以及可自定义模板的自动回复。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Claw Mail — Claw 邮箱的桌面邮件客户端">
+<meta property="og:description" content="三栏阅读、搜索筛选、排版切换，以及可自定义模板的自动回复。认证交给本机 mail-cli，无需在应用里填写 API Key。">
+<meta property="og:image" content="assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f3eb">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#top">跳到主要内容</a>
+
+<header class="nav" id="site-nav">
+  <div class="wrap nav__bar">
+    <a class="brand" href="#top" aria-label="Claw Mail 首页">
+      <img src="assets/icon.png" width="32" height="32" alt="">
+      <span>clawmail.</span>
+    </a>
+    <nav class="nav__links" id="nav-menu" aria-label="主导航">
+      <a href="#background">背景</a>
+      <a href="#features">功能</a>
+      <a href="#auto-reply">自动回复</a>
+      <a href="#security">安全</a>
+      <a href="#install">安装</a>
+      <a href="#faq">问答</a>
+      <a class="nav__cta" href="#install">安装 Claw Mail</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary btn--sm" href="#install">安装 Claw Mail</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="展开导航菜单">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__copy" data-enter>
+        <p class="eyebrow">Claw 邮箱 · macOS / Windows / Linux 桌面端</p>
+        <h1 id="hero-title">Claw 邮箱的<br>桌面邮件客户端</h1>
+        <p class="lead">Claw Mail 通过本机 <code>mail-cli</code> 连接账户，无需在应用里保存 API Key。三栏阅读、搜索筛选、排版切换，以及可以自己改模板的自动回复，都放在一个安静的窗口里。</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#install">安装 Claw Mail
+            <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--secondary" href="#auto-reply">查看自动回复</a>
+        </div>
+        <dl class="hero__facts">
+          <div><dt>连接方式</dt><dd>本机 CLI 认证</dd></div>
+          <div><dt>应用内凭据</dt><dd>无需 API Key</dd></div>
+          <div><dt>正文渲染</dt><dd>沙箱隔离</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__visual" data-enter>
+        <div class="app-window">
+          <div class="app-window__bar" aria-hidden="true">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="app-window__title">Claw Mail — 收件箱</span>
+          </div>
+          <img src="assets/preview.png" width="2880" height="1880" alt="Claw Mail 三栏阅读界面：左侧文件夹与连接设置，中间邮件列表，右侧邮件正文。" fetchpriority="high">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt background" id="background" aria-labelledby="background-title">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="eyebrow">背景</p>
+        <h2 id="background-title">Claw 邮箱，给每个 Agent 一个专属邮箱。 <span class="muted">任何人发邮件，就能调用你的 Agent。</span></h2>
+      </div>
+      <div class="background-grid">
+        <div class="background-copy">
+          <p>Claw 邮箱（<a class="inline-link" href="https://claw.163.com/" target="_blank" rel="noopener noreferrer">claw.163.com</a>）是面向 AI Agent 的邮箱服务。每个 Agent 拥有完整的 <code>@claw.163.com</code> 邮箱地址，发件人不需要注册，也不需要 VPN 或 API 对接，用自己常用的邮箱发一封信即可。</p>
+          <p>Agent 收到邮件后，可以解析、理解、生成并回复内容。邮件收发、正文读取、附件处理、搜索与管理，都可以通过 API 或本机 <code>mail-cli</code> 完成。</p>
+          <p>Claw Mail 是配合 Claw 邮箱使用的桌面客户端：它通过本机 <code>mail-cli</code> 登录同一个账户，让人可以像使用普通邮箱一样浏览、搜索和阅读 Agent 的往来邮件，并在需要时开启自动回复。</p>
+          <div class="btn-row">
+            <a class="btn btn--secondary" href="https://claw.163.com/" target="_blank" rel="noopener noreferrer">访问 claw.163.com
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flow-card" aria-label="Claw 邮箱的工作流程：发邮件、Agent 处理、邮件回复结果">
+          <div class="flow-card__head">
+            <span>Claw 邮箱工作流程</span>
+            <span class="flow-card__badge">给 Agent 的邮箱</span>
+          </div>
+          <ol class="flow">
+            <li>
+              <span class="flow__num">01</span>
+              <div><strong>发邮件</strong><p>任何人用自己常用的邮箱，发到专属的 <code>@claw.163.com</code> 地址。</p></div>
+            </li>
+            <li>
+              <span class="flow__num">02</span>
+              <div><strong>Agent 处理</strong><p>按你定义的流程解析、理解与生成，每一步由你决定。</p></div>
+            </li>
+            <li>
+              <span class="flow__num">03</span>
+              <div><strong>邮件回复结果</strong><p>结果自动回复给发件人，对方不需要改变发邮件的方式。</p></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="eyebrow">功能</p>
+        <h2 id="features-title">一屏读完一封信。 <span class="muted">从文件夹到正文，不用来回切换窗口。</span></h2>
+      </div>
+
+      <div class="feature-grid">
+        <article class="card">
+          <div class="card__visual visual-columns" aria-hidden="true">
+            <div class="v-col v-col--folders"><i></i><i></i><i></i><i></i></div>
+            <div class="v-col v-col--list"><i></i><i class="active"></i><i></i><i></i></div>
+            <div class="v-col v-col--reader"><i class="wide"></i><i></i><i></i><i class="short"></i></div>
+          </div>
+          <h3>三栏阅读</h3>
+          <p>文件夹、邮件列表和正文并排显示。每页 30 封，翻页与刷新都在手边。</p>
+        </article>
+
+        <article class="card">
+          <div class="card__visual visual-search" aria-hidden="true">
+            <div class="v-search"><span class="v-input">搜索当前文件夹</span><span class="v-kbd">⌘F</span></div>
+            <div class="v-tabs"><span class="active">全部</span><span>未读</span></div>
+          </div>
+          <h3>搜索与筛选</h3>
+          <p>在当前文件夹里按主题、发件人或收件人搜索，切到未读只看还没处理的邮件。</p>
+        </article>
+
+        <article class="card">
+          <div class="card__visual visual-toggle" aria-hidden="true">
+            <div class="v-seg"><span class="active">排版</span><span>纯文本</span></div>
+            <div class="v-lines"><i class="wide"></i><i></i><i class="short"></i></div>
+          </div>
+          <h3>排版与纯文本</h3>
+          <p>保留邮件的 HTML 排版，也可以一键切到纯文本。正文里的脚本和远程图片不会加载。</p>
+        </article>
+
+        <article class="card">
+          <div class="card__visual visual-attach" aria-hidden="true">
+            <div class="v-file"><span class="v-file__icon"></span><span class="v-file__meta"><i></i><i></i></span><span class="v-file__btn">保存</span></div>
+          </div>
+          <h3>附件保存</h3>
+          <p>邮件里的附件以列表呈现，点击后通过系统保存对话框下载到本地。</p>
+        </article>
+
+        <article class="card">
+          <div class="card__visual visual-demo" aria-hidden="true">
+            <div class="v-account"><span class="v-avatar">C</span><span><i class="v-strong"></i><i></i></span><span class="v-badge">演示模式</span></div>
+          </div>
+          <h3>演示邮箱</h3>
+          <p>首次启动直接进入演示模式，未读状态、邮件阅读和自动回复都能先试一遍，不会触发真实发送。</p>
+        </article>
+
+        <article class="card">
+          <div class="card__visual visual-keys" aria-hidden="true">
+            <div class="v-keyrow"><kbd>⌘</kbd><span>+</span><kbd>F</kbd><em>搜索</em></div>
+            <div class="v-keyrow"><kbd>⌘</kbd><span>+</span><kbd>R</kbd><em>刷新</em></div>
+          </div>
+          <h3>快捷键</h3>
+          <p><code>⌘/Ctrl + F</code> 聚焦搜索，回车执行；<code>⌘/Ctrl + R</code> 刷新当前文件夹。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="auto-reply" aria-labelledby="auto-reply-title">
+    <div class="wrap">
+      <div class="reply-grid">
+        <div class="reply-copy">
+          <p class="eyebrow eyebrow--light">自动回复</p>
+          <h2 id="auto-reply-title">自动回复的邮件，样式由你来定。</h2>
+          <p class="lead">主题、正文和 HTML 模板都能在设置里修改，右侧实时预览。默认模板是一封简洁的白底邮件，不带署名、图片或附件。</p>
+          <p>在模板里使用 <code>{{subject}}</code> 和 <code>{{body}}</code> 占位符。主题与正文会自动转义，正文按空行分段；模板内容不携带任何脚本。</p>
+
+          <div class="template-sample" aria-label="模板示例">
+            <div class="template-sample__bar"><span>HTML 模板示例</span><span>占位符</span></div>
+            <pre><code>&lt;body style="line-height: 1.8"&gt;
+  &lt;h2&gt;{{subject}}&lt;/h2&gt;
+  {{body}}
+&lt;/body&gt;</code></pre>
+          </div>
+
+          <ul class="rules">
+            <li><strong>监听收件箱</strong><span>可设 30 秒、1 分钟、2 分钟或 5 分钟检查一次。</span></li>
+            <li><strong>避免循环</strong><span>自动邮件、订阅、退信和自己的邮件会跳过；同一地址 24 小时内只处理一次。</span></li>
+            <li><strong>发送有边界</strong><span>每轮最多扫描 500 封、回复 10 封；结果不明的发送不会自动重发。</span></li>
+          </ul>
+        </div>
+
+        <div class="reply-visual">
+          <div class="app-window app-window--light">
+            <div class="app-window__bar" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="app-window__title">自动回复 — 设置与预览</span>
+            </div>
+            <img src="assets/preview-auto-reply.png" width="2880" height="1880" alt="自动回复设置窗口：左侧为邮箱地址、检查间隔、主题、正文与模板，右侧为邮件预览和处理记录。">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="security" aria-labelledby="security-title">
+    <div class="wrap">
+      <div class="security-grid">
+        <div class="security-copy">
+          <p class="eyebrow">安全边界</p>
+          <h2 id="security-title">邮件内容只用来读，不用来执行。 <span class="muted">渲染层、preload 和主进程各守一层。</span></h2>
+          <ol class="security-list">
+            <li><span>01</span><div><strong>关闭渲染进程的 Node 集成</strong><p>启用 context isolation 与 sandbox，页面里的脚本无法直接接触系统能力。</p></div></li>
+            <li><span>02</span><div><strong>正文放进独立的 sandbox iframe</strong><p>邮件 HTML 先经 DOMPurify 清理；脚本、表单、外链跳转、远程图片和网络请求都会被拦截。</p></div></li>
+            <li><span>03</span><div><strong>只暴露固定的邮件操作</strong><p>preload 不提供任意调用；主进程校验 IPC 来源、参数长度和邮件 ID。</p></div></li>
+            <li><span>04</span><div><strong>以参数数组调用 CLI</strong><p>不拼接 shell 命令，不缓存真实邮件正文；凭据始终由本机 mail-cli 管理。</p></div></li>
+          </ol>
+        </div>
+
+        <div class="layers" role="img" aria-label="隔离结构示意：渲染进程运行在 sandbox 中，仅通过 preload 暴露的固定 API 与主进程通信，主进程校验后调用本机 mail-cli。">
+          <div class="layer">
+            <span class="layer__tag">渲染进程</span>
+            <strong>React 界面</strong>
+            <span>sandbox · context isolation</span>
+          </div>
+          <div class="layer__arrow" aria-hidden="true"></div>
+          <div class="layer layer--mid">
+            <span class="layer__tag">preload</span>
+            <strong>固定邮件 API</strong>
+            <span>读取 · 标记 · 发送 · 设置</span>
+          </div>
+          <div class="layer__arrow" aria-hidden="true"></div>
+          <div class="layer layer--mid">
+            <span class="layer__tag">主进程</span>
+            <strong>IPC 校验</strong>
+            <span>来源 · 参数 · 窗口与设置</span>
+          </div>
+          <div class="layer__arrow" aria-hidden="true"></div>
+          <div class="layer layer--base">
+            <span class="layer__tag">本机</span>
+            <strong>mail-cli</strong>
+            <span>认证 · 访问邮箱 · 全部网络请求</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="eyebrow">安装</p>
+        <h2 id="install-title">三步把邮箱接进来。 <span class="muted">Node.js 22.12 或更新版本，macOS / Windows / Linux。</span></h2>
+      </div>
+
+      <div class="install-grid">
+        <div class="steps">
+          <article class="step">
+            <span class="step__num">01</span>
+            <div class="step__body">
+              <h3>准备本机 mail-cli</h3>
+              <p>在终端安装 Claw 官方 CLI，写入 API Key 并登录邮箱账户。</p>
+              <div class="code-block">
+                <pre><code>npm install -g @clawemail/mail-cli
+mail-cli auth apikey set &lt;你的_API_Key&gt;
+mail-cli auth login --user your-agent@claw.163.com</code></pre>
+                <button class="copy-btn" type="button" data-copy>复制</button>
+              </div>
+              <p class="note">使用独立 profile 时，登录命令与应用设置里的 profile 名称保持一致。</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <span class="step__num">02</span>
+            <div class="step__body">
+              <h3>启动 Claw Mail</h3>
+              <p>克隆仓库后安装依赖并启动。启动前会先构建渲染层，再打开 Electron 窗口。</p>
+              <div class="code-block">
+                <pre><code>npm install
+npm start</code></pre>
+                <button class="copy-btn" type="button" data-copy>复制</button>
+              </div>
+              <p class="note">需要本地应用目录时运行 <code>npm run pack</code>，macOS 会输出到 <code>release/mac-arm64/Claw Mail.app</code>。</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <span class="step__num">03</span>
+            <div class="step__body">
+              <h3>连接邮箱</h3>
+              <p>首次启动会进入演示邮箱。点击左下角「邮箱连接设置」，选择「真实邮箱」，按需填写 profile 和 CLI 路径。应用验证文件夹读取成功后才会保存连接。</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="requirements" aria-labelledby="requirements-title">
+          <h3 id="requirements-title">运行要求</h3>
+          <dl>
+            <div><dt>运行环境</dt><dd>Node.js 22.12+</dd></div>
+            <div><dt>桌面运行时</dt><dd>Electron 44</dd></div>
+            <div><dt>邮箱访问</dt><dd>本机 mail-cli</dd></div>
+            <div><dt>应用内凭据</dt><dd>不保存</dd></div>
+            <div><dt>连接配置</dt><dd>userData/connection.json</dd></div>
+            <div><dt>自动回复状态</dt><dd>userData/auto-reply.json</dd></div>
+          </dl>
+          <p class="note">本地 macOS 打包不包含开发者签名或公证；对外分发前需要自行配置签名与公证。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-wrap">
+      <div class="section__head">
+        <p class="eyebrow">问答</p>
+        <h2 id="faq-title">常见问题</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Claw Mail 会把邮件上传到自己的服务器吗？</summary>
+          <p>不会。应用通过本机 <code>mail-cli</code> 读取和操作邮件，自身不缓存真实邮件正文。认证凭据由 CLI 管理，连接设置里只保存模式、CLI 路径和 profile。</p>
+        </details>
+        <details>
+          <summary>自动回复会补回启用前的旧邮件吗？</summary>
+          <p>不会。只处理启用时间之后收到、时间可以解析且直接寄给所填邮箱的邮件。同一封邮件的处理结果会持久化，重启后不会重复发送。</p>
+        </details>
+        <details>
+          <summary>为什么正文里的链接不能点击？</summary>
+          <p>为了阻止跟踪像素和意外跳转，正文在 sandbox iframe 中显示，外链、远程图片和网络请求都会被禁用。目前链接只作为文字展示。</p>
+        </details>
+        <details>
+          <summary>自动回复发送失败会重试吗？</summary>
+          <p>明确未发出的准备失败可以在「立即检查」时重试；超时或中断导致结果不明的发送会标为待确认，不会自动重发，请核对已发送文件夹。</p>
+        </details>
+        <details>
+          <summary>支持哪些平台？</summary>
+          <p>打包目标已配置 macOS、Windows 和 Linux。当前本地验证与界面测试在 macOS 上完成，其他平台需要在对应系统上构建验证。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing__inner">
+      <div>
+        <p class="eyebrow">开始使用</p>
+        <h2 id="closing-title">安装并连接 Claw 邮箱。</h2>
+        <p class="closing__lead">本机 CLI 认证，三栏阅读，自动回复模板可改。首次打开先用演示邮箱走一遍。</p>
+      </div>
+      <div class="closing__actions">
+        <a class="btn btn--primary btn--lg" href="#install">安装 Claw Mail
+          <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="text-link" href="#features">回看功能介绍</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__bar">
+    <a class="brand" href="#top" aria-label="回到页面顶部">
+      <img src="assets/icon.png" width="28" height="28" alt="">
+      <span>clawmail.</span>
+    </a>
+    <nav class="footer__links" aria-label="页脚导航">
+      <a href="#background">背景</a>
+      <a href="#features">功能</a>
+      <a href="#auto-reply">自动回复</a>
+      <a href="#security">安全</a>
+      <a href="#install">安装</a>
+      <a href="#faq">问答</a>
+    </nav>
+    <p class="footer__note">本地运行 · 凭据由 mail-cli 管理</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
